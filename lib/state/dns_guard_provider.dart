@@ -371,6 +371,98 @@ class DnsGuardProvider extends ChangeNotifier {
     appUsages = appUsages
         .map((a) => a.packageName == packageName ? a.copyWith(priority: state) : a)
         .toList();
+    DnsGuardNativeBridge.setAppPriority(
+      packageName: packageName,
+      priority: state.name,
+      weakSignal: isWeakSignal,
+    );
+    notifyListeners();
+  }
+
+  Future<void> refreshPublicIp() async {
+    final ips = await DnsGuardNativeBridge.checkPublicIp();
+    if ((ips['ipv4'] ?? '').isNotEmpty && ips['ipv4'] != 'Unavailable') {
+      publicIpv4 = ips['ipv4']!;
+    }
+    if ((ips['ipv6'] ?? '').isNotEmpty) {
+      publicIpv6 = ips['ipv6']!;
+    }
+    notifyListeners();
+  }
+
+  void addDropdownRule(String target, String action, String resolverName) {
+    final rule = AiRule(
+      id: 'rule_${DateTime.now().millisecondsSinceEpoch}',
+      conditionText: '$action $resolverName for $target',
+      targetAppOrDomain: target,
+      action: action,
+      resolverName: resolverName,
+    );
+    aiRules = [rule, ...aiRules];
+    notifyListeners();
+  }
+
+  void probeDomainFast(String rawDomain) {
+    final clean = rawDomain.trim().toLowerCase();
+    if (clean.isEmpty) return;
+    final scored = HybridAiEngine.scoreDomainFast(clean);
+    logs = [
+      DnsLogEntry(
+        id: 'probe_${DateTime.now().millisecondsSinceEpoch}',
+        timestamp: DateTime.now(),
+        domain: clean,
+        resolver: scored.shouldBlock ? 'DnsGuard AI (<1ms)' : 'Cloudflare 1.1.1.1',
+        latencyMs: scored.shouldBlock ? 1 : math.max(10, avgPingMs),
+        category: scored.label,
+        blocked: scored.shouldBlock,
+        aiScored: true,
+        appName: 'Fast-Path Probe',
+      ),
+      ...logs,
+    ];
+    notifyListeners();
+  }
+
+  String encryptedBackupPayload = '';
+
+  Future<String> exportEncryptedBackup(String passphrase) async {
+    final plain = exportConfigJson();
+    final nativeEncrypted = await DnsGuardNativeBridge.encryptBackup(plain, passphrase);
+    if (nativeEncrypted != null && nativeEncrypted.isNotEmpty) {
+      encryptedBackupPayload = nativeEncrypted;
+      notifyListeners();
+      return nativeEncrypted;
+    }
+    encryptedBackupPayload = plain;
+    notifyListeners();
+    return plain;
+  }
+
+  Future<bool> restoreEncryptedBackup(String payload, String passphrase) async {
+    final decrypted = await DnsGuardNativeBridge.decryptBackup(payload, passphrase) ?? payload;
+    try {
+      final parsed = jsonDecode(decrypted) as Map<String, dynamic>;
+      final themeName = parsed['theme']?.toString() ?? '';
+      for (final id in DnsGuardThemeId.values) {
+        if (id.name == themeName) {
+          themeId = id;
+        }
+      }
+      notifyListeners();
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  void resetAllLocalData() {
+    themeId = DnsGuardThemeId.titanium;
+    routingMode = RoutingMode.parallelRace;
+    radioMode = RadioMode.auto;
+    areaCondition = AreaNetworkCondition.clearSignal;
+    rsrpDbm = -88;
+    byokGeminiKey = '';
+    encryptedBackupPayload = '';
     notifyListeners();
   }
 

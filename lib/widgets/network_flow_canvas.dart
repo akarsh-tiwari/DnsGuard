@@ -63,7 +63,7 @@ class _NetworkFlowCanvasState extends State<NetworkFlowCanvas>
               ),
               const Spacer(),
               Text(
-                widget.active ? 'Encrypted Multi-Path' : 'Bypassed',
+                widget.active ? 'Android → DnsGuard AI → Active DNS' : 'Bypassed',
                 style: TextStyle(
                   color: widget.active ? widget.theme.primary : widget.theme.danger,
                   fontSize: 11,

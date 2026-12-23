@@ -14,12 +14,18 @@ class LogsScreen extends StatefulWidget {
 class _LogsScreenState extends State<LogsScreen> {
   int _segment = 0; // 0 = AI Rules, 1 = Live Stream, 2 = Tools
   String _streamFilter = 'All';
+  String _dropdownTarget = 'UPI & Banking Apps';
+  String _dropdownResolver = 'Quad9 Security';
   final _nlRuleCtrl = TextEditingController();
+  final _probeCtrl = TextEditingController();
+  final _passphraseCtrl = TextEditingController();
   final _byokCtrl = TextEditingController();
 
   @override
   void dispose() {
     _nlRuleCtrl.dispose();
+    _probeCtrl.dispose();
+    _passphraseCtrl.dispose();
     _byokCtrl.dispose();
     super.dispose();
   }
@@ -79,6 +85,37 @@ class _LogsScreenState extends State<LogsScreen> {
                   icon: const Icon(Icons.auto_awesome_rounded, size: 18),
                   label: const Text('Parse & Add AI Rule'),
                 ),
+                const Divider(height: 22),
+                Text('Quick Dropdown Rule Builder', style: TextStyle(color: t.textSecondary, fontSize: 12, fontWeight: FontWeight.w700)),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: ['UPI & Banking Apps', 'Chrome Browser', 'Gaming Apps']
+                      .map((target) => ChoiceChip(
+                            label: Text(target),
+                            selected: _dropdownTarget == target,
+                            onSelected: (_) => setState(() => _dropdownTarget = target),
+                          ))
+                      .toList(),
+                ),
+                const SizedBox(height: 6),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: ['Quad9 Security', 'AdGuard DNS', 'Cloudflare 1.1.1.1', 'Control D Free']
+                      .map((res) => ChoiceChip(
+                            label: Text(res),
+                            selected: _dropdownResolver == res,
+                            onSelected: (_) => setState(() => _dropdownResolver = res),
+                          ))
+                      .toList(),
+                ),
+                const SizedBox(height: 10),
+                OutlinedButton(
+                  onPressed: () => p.addDropdownRule(_dropdownTarget, 'Route via', _dropdownResolver),
+                  child: Text('Add Structured Rule ($_dropdownTarget → $_dropdownResolver)'),
+                ),
               ],
             ),
           ),
@@ -117,6 +154,30 @@ class _LogsScreenState extends State<LogsScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        Row(
+          children: [
+            Expanded(
+              child: TextField(
+                controller: _probeCtrl,
+                decoration: InputDecoration(
+                  hintText: 'Score domain (e.g. ads.doubleclick.net)',
+                  filled: true,
+                  fillColor: t.surfaceElevated,
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            FilledButton.tonal(
+              onPressed: () {
+                p.probeDomainFast(_probeCtrl.text);
+                _probeCtrl.clear();
+              },
+              child: const Text('Score'),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
         Wrap(
           spacing: 8,
           children: filters
@@ -209,20 +270,6 @@ class _LogsScreenState extends State<LogsScreen> {
                   p.notifyListeners();
                 },
               ),
-              ListTile(
-                leading: Icon(Icons.enhanced_encryption_rounded, color: t.primary),
-                title: const Text('Encrypted AI Backup / Restore JSON'),
-                subtitle: const Text('AES-256-GCM + PBKDF2WithHmacSHA256'),
-                trailing: TextButton(
-                  onPressed: () {
-                    Clipboard.setData(ClipboardData(text: p.exportConfigJson()));
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Copied backup payload to clipboard')),
-                    );
-                  },
-                  child: const Text('Export'),
-                ),
-              ),
             ],
           ),
         ),
@@ -233,6 +280,59 @@ class _LogsScreenState extends State<LogsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                Text('Encrypted AI Backup / Restore (AES-256-GCM)', style: TextStyle(color: t.textPrimary, fontWeight: FontWeight.w800)),
+                const SizedBox(height: 8),
+                TextField(
+                  controller: _passphraseCtrl,
+                  obscureText: true,
+                  decoration: InputDecoration(
+                    hintText: 'Backup passphrase (min 6 chars)',
+                    filled: true,
+                    fillColor: t.surfaceElevated,
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Expanded(
+                      child: FilledButton(
+                        onPressed: () async {
+                          final cipher = await p.exportEncryptedBackup(_passphraseCtrl.text);
+                          await Clipboard.setData(ClipboardData(text: cipher));
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('Encrypted AES-256-GCM backup copied to clipboard')),
+                            );
+                          }
+                        },
+                        child: const Text('Encrypt Export'),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: () async {
+                          final ok = await p.restoreEncryptedBackup(
+                            p.encryptedBackupPayload,
+                            _passphraseCtrl.text,
+                          );
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(ok
+                                    ? 'AES-256-GCM backup verified & restored'
+                                    : 'Invalid passphrase or backup payload'),
+                              ),
+                            );
+                          }
+                        },
+                        child: const Text('Decrypt Restore'),
+                      ),
+                    ),
+                  ],
+                ),
+                const Divider(height: 22),
                 Text('Smart Path BYOK Gemini Key (Encrypted)', style: TextStyle(color: t.textPrimary, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 6),
                 TextField(
@@ -248,6 +348,17 @@ class _LogsScreenState extends State<LogsScreen> {
                     p.byokGeminiKey = v.trim();
                     p.notifyListeners();
                   },
+                ),
+                const Divider(height: 22),
+                OutlinedButton(
+                  onPressed: () {
+                    p.resetAllLocalData();
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('All local settings reset to defaults')),
+                    );
+                  },
+                  style: OutlinedButton.styleFrom(foregroundColor: t.danger),
+                  child: const Text('Reset All Local Data'),
                 ),
               ],
             ),

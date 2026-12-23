@@ -132,7 +132,7 @@ class NetScreen extends StatelessWidget {
                       tooltip: 'Copy IP',
                     ),
                     IconButton(
-                      onPressed: () => p.notifyListeners(),
+                      onPressed: p.refreshPublicIp,
                       icon: const Icon(Icons.refresh_rounded, size: 18),
                       tooltip: 'Re-check IP',
                     ),
@@ -162,6 +162,18 @@ class NetScreen extends StatelessWidget {
                       style: TextStyle(color: t.primary, fontSize: 11.5, fontWeight: FontWeight.w700),
                     ),
                   ],
+                ),
+                const SizedBox(height: 8),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(4),
+                  child: LinearProgressIndicator(
+                    value: (totalUsedMb / p.dailyDataCapMb).clamp(0.0, 1.0),
+                    minHeight: 6,
+                    backgroundColor: t.surfaceElevated,
+                    valueColor: AlwaysStoppedAnimation<Color>(
+                      totalUsedMb / p.dailyDataCapMb > 0.8 ? t.danger : t.primary,
+                    ),
+                  ),
                 ),
                 const SizedBox(height: 12),
                 SizedBox(

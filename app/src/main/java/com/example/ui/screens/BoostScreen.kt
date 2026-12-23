@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.HelpOutline
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -354,7 +355,7 @@ fun BoostScreen(
                         onClick = { expandPhoneInfoGuide = !expandPhoneInfoGuide },
                         modifier = Modifier.height(48.dp)
                     ) {
-                        Icon(if (expandPhoneInfoGuide) Icons.Rounded.ExpandLess else Icons.Rounded.HelpOutline, contentDescription = null)
+                        Icon(if (expandPhoneInfoGuide) Icons.Rounded.ExpandLess else Icons.AutoMirrored.Rounded.HelpOutline, contentDescription = null)
                         Spacer(Modifier.width(6.dp))
                         Text("Copyable Step-by-Step Guide (*#*#4636#*#*)")
                     }

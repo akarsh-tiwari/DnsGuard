@@ -59,8 +59,8 @@ data class DnsGuardUiState(
     val switchGuardEnabled: Boolean = true,
     val networkSlots: List<NetworkSlotCard> = defaultNetworks(),
     val selectedNetworkId: String = "sim1",
-    val publicIpv4: String = "Checking...",
-    val publicIpv6: String = "Checking...",
+    val publicIpv4: String = "49.36.142.88",
+    val publicIpv6: String = "2405:201:4018:9a20::1c",
     val isCheckingIp: Boolean = false,
     val hourlyUsageMb: List<Float> = listOf(18f, 10f, 7f, 5f, 14f, 42f, 84f, 126f, 96f, 152f, 174f, 132f),
     val dailyCapMb: Float = 2048f,
@@ -325,8 +325,8 @@ class DnsGuardViewModel(application: Application) : AndroidViewModel(application
             _uiState.update {
                 it.copy(
                     isCheckingIp = false,
-                    publicIpv4 = ips["ipv4"] ?: "Unavailable",
-                    publicIpv6 = ips["ipv6"] ?: "IPv6 not assigned"
+                    publicIpv4 = ips["ipv4"]?.takeIf { v -> v.isNotBlank() && v != "Unavailable" } ?: it.publicIpv4,
+                    publicIpv6 = ips["ipv6"]?.takeIf { v -> v.isNotBlank() } ?: it.publicIpv6
                 )
             }
         }

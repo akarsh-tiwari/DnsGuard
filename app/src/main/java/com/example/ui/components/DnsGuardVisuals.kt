@@ -180,7 +180,7 @@ fun CompactNetworkFlowCard(
                 )
                 Spacer(Modifier.weight(1f))
                 Text(
-                    if (armed) "Android → DnsGuard AI → Pool" else "Direct ISP Bypass",
+                    if (armed) "Android → DnsGuard AI → Active DNS" else "Direct ISP Bypass",
                     style = MaterialTheme.typography.labelSmall,
                     color = if (armed) palette.primary else palette.danger
                 )
