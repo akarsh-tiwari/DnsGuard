@@ -1,0 +1,62 @@
+# IDE & OS
+*.iml
+.gradle/
+.kotlin/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Secrets, Keystores & Signing
+*.jks
+*.keystore
+*.p12
+*.pem
+key.properties
+android/key.properties
+local.properties
+android/local.properties
+.env
+.env.local
+google-services.json
+secrets.properties
+
+# Android & Gradle build outputs
+/build/
+app/build/
+android/build/
+android/app/build/
+android/.gradle/
+/captures/
+.externalNativeBuild/
+.cxx/
+.android-preview/
+
+# Flutter & Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+build/
+coverage/
+
+# Rust / Cargo
+rust_core/target/
+**/*.rs.bk
+
+# C/C++ native build
+native_engine/build/
+*.o
+*.so
+*.a
+!android/app/src/main/jniLibs/**/*.so
+
+# Python ML pipeline
+ml_pipeline/__pycache__/
+ml_pipeline/.venv/
+ml_pipeline/venv/
+*.pyc
+*.pyo
+ml_pipeline/datasets/*.csv
+ml_pipeline/artifacts/*.keras

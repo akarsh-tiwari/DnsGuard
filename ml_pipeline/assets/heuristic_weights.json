@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at": "2026-12-23T00:00:00Z",
+  "classes": ["Safe", "Ad", "Tracker", "Malware/Phishing"],
+  "features": [
+    "domain_length_norm",
+    "shannon_entropy_norm",
+    "digit_ratio",
+    "hyphen_ratio",
+    "subdomain_depth_norm",
+    "tld_risk_score",
+    "is_punycode",
+    "ad_keyword_hit",
+    "tracker_keyword_hit",
+    "phishing_keyword_hit",
+    "consonant_cluster_ratio",
+    "max_label_length_norm",
+    "bigram_entropy_norm",
+    "hex_like_ratio",
+    "numeric_label_flag",
+    "brand_lookalike_flag"
+  ],
+  "weights": [
+    [-1.45, -1.60, -1.85, -1.70, -0.85, -2.65, -3.20, -4.60, -4.40, -5.10, -1.55, -1.20, -1.35, -1.40, -1.10, -3.90],
+    [ 0.45,  0.10,  0.25,  0.20,  0.65,  0.30, -0.40,  5.85, -1.20, -1.50, -0.35,  0.20,  0.15, -0.25,  0.40, -0.80],
+    [ 0.40,  0.15,  0.15,  0.10,  0.55,  0.15, -0.45, -1.25,  5.70, -1.40, -0.30,  0.25,  0.20,  0.10,  0.25, -0.75],
+    [ 1.35,  2.15,  2.20,  2.10,  0.40,  3.10,  4.25, -1.40, -1.35,  6.20,  2.30,  1.45,  1.60,  1.95,  0.95,  4.85]
+  ],
+  "biases": [3.80, -1.65, -1.60, -4.10],
+  "thresholds": {
+    "block_malware": 0.52,
+    "block_ad": 0.58,
+    "block_tracker": 0.62
+  },
+  "train_accuracy": 0.9685
+}

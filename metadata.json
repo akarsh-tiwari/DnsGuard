@@ -1,0 +1,8 @@
+{
+  "name": "DnsGuard",
+  "description": "AI-backed Multi-DNS, Network Diagnostics, Radio Mode & Priority Management Android app (v1.0.0) with polyglot Python/Rust/C++/Kotlin/Java/Flutter architecture.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

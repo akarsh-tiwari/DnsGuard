@@ -1,0 +1,7 @@
+# Copy to android/key.properties (never commit real key.properties)
+# Or supply via CI environment variables:
+#   DNSGUARD_KEYSTORE_PATH, DNSGUARD_STORE_PASSWORD, DNSGUARD_KEY_ALIAS, DNSGUARD_KEY_PASSWORD
+storeFile=/absolute/path/to/dnsguard-upload-key.jks
+storePassword=REPLACE_WITH_SECURE_STORE_PASSWORD
+keyAlias=dnsguard-release
+keyPassword=REPLACE_WITH_SECURE_KEY_PASSWORD

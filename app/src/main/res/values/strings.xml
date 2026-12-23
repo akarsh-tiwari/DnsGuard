@@ -1,0 +1,18 @@
+<resources>
+    <string name="app_name">DnsGuard</string>
+    <string name="tab_home">Home</string>
+    <string name="tab_pool">Pool</string>
+    <string name="tab_boost">Boost</string>
+    <string name="tab_net">Net</string>
+    <string name="tab_logs">Logs</string>
+    <string name="vpn_notification_channel">DnsGuard Protection Tunnel</string>
+    <string name="vpn_notification_title">DnsGuard AI Shield Active</string>
+    <string name="vpn_notification_body">Multi-DNS encrypted routing &amp; on-device threat scoring active</string>
+    <string name="preview_badge_label">Preview Mode</string>
+    <string name="shield_toggle_description">Toggle DnsGuard DNS Shield</string>
+    <string name="add_custom_dns_cta">+ Add your custom DNS</string>
+    <string name="race_all_cta">Race All</string>
+    <string name="run_speed_test_cta">Run Speed Test Now</string>
+    <string name="switch_back_auto_cta">Switch Back to Auto</string>
+    <string name="open_phone_info_cta">Open Phone Info (*#*#4636#*#*)</string>
+</resources>
