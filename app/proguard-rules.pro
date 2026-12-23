@@ -1,10 +1,8 @@
 # DnsGuard v1.0.0 — R8 / ProGuard Keep Rules
 # Preserves JNI, Rust FFI callbacks, Android VpnService, LiteRT/TFLite, Flutter & Java helpers.
 
--optimizationpasses 5
 -dontusemixedcaseclassnames
 -dontskipnonpubliclibraryclasses
--verbose
 
 # Preserve native JNI methods across all classes
 -keepclasseswithmembernames,includedescriptorclasses class * {
@@ -16,6 +14,7 @@
 -keep class com.example.vpn.** { *; }
 -keep class com.example.nativebridge.** { *; }
 -keep class com.example.helpers.** { *; }
+-keep class com.example.engine.** { *; }
 
 # Android VpnService & Foreground Service
 -keep public class * extends android.net.VpnService {
