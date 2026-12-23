@@ -9,6 +9,7 @@ import android.content.pm.ServiceInfo
 import android.net.VpnService
 import android.os.Build
 import android.os.ParcelFileDescriptor
+import com.dnsguard.app.NativeEngineBridge
 import com.example.MainActivity
 import com.example.R
 import kotlinx.coroutines.CoroutineScope
@@ -134,7 +135,27 @@ class DnsGuardVpnService : VpnService() {
             while (isActive && _running.value) {
                 try {
                     val read = input.read(buf.array())
-                    if (read <= 0) Thread.sleep(25)
+                    if (read <= 0) {
+                        Thread.sleep(25)
+                        continue
+                    }
+                    val frame = buf.array().copyOf(read)
+                    val qname = NativeEngineBridge.parseDnsQnameSafe(frame)
+                    if (qname.isNotEmpty()) {
+                        val t0 = System.nanoTime()
+                        val scoreJson = NativeEngineBridge.scoreDomainJsonSafe(qname)
+                        val blocked = scoreJson.contains("\"shouldBlock\":true")
+                        val elapsedMs = ((System.nanoTime() - t0) / 1_000_000.0f).coerceAtLeast(0.4f)
+                        NativeEngineBridge.recordTelemetrySafe(
+                            System.currentTimeMillis(),
+                            qname,
+                            if (blocked) "DnsGuard AI" else "Cloudflare 1.1.1.1",
+                            elapsedMs,
+                            if (blocked) 1 else 0,
+                            blocked,
+                            false
+                        )
+                    }
                     buf.clear()
                 } catch (_: Exception) {
                     if (!_running.value) break

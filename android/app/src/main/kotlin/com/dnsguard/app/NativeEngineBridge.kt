@@ -1,14 +1,15 @@
 package com.dnsguard.app
 
 object NativeEngineBridge {
-    private var nativeLoaded = false
+    val nativeLoaded: Boolean = runCatching {
+        System.loadLibrary("dnsguard_native")
+        true
+    }.getOrDefault(false)
 
-    init {
-        nativeLoaded = runCatching {
-            System.loadLibrary("dnsguard_native")
-            true
-        }.getOrDefault(false)
-    }
+    val rustCoreLoaded: Boolean = runCatching {
+        System.loadLibrary("dnsguard_core")
+        true
+    }.getOrDefault(false)
 
     external fun nativeParseDnsQname(frameBytes: ByteArray): String
     external fun nativeScoreDomainJson(domain: String): String
@@ -28,7 +29,8 @@ object NativeEngineBridge {
 
     fun scoreDomainJsonSafe(domain: String): String =
         if (nativeLoaded) {
-            runCatching { nativeScoreDomainJson(domain) }.getOrDefault("{\"label\":\"Safe\",\"shouldBlock\":false}")
+            runCatching { nativeScoreDomainJson(domain) }
+                .getOrDefault("{\"label\":\"Safe\",\"shouldBlock\":false}")
         } else {
             "{\"label\":\"Safe\",\"shouldBlock\":false}"
         }
@@ -48,4 +50,12 @@ object NativeEngineBridge {
             }
         }
     }
+
+    fun getTelemetrySnapshotJsonSafe(maxItems: Int = 50): String =
+        if (nativeLoaded) {
+            runCatching { nativeGetTelemetrySnapshotJson(maxItems) }
+                .getOrDefault("{\"totalQueries\":0,\"totalBlocked\":0,\"events\":[]}")
+        } else {
+            "{\"totalQueries\":0,\"totalBlocked\":0,\"events\":[]}"
+        }
 }

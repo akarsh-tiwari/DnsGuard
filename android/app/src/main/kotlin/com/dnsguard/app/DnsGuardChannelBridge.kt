@@ -24,6 +24,7 @@ class DnsGuardChannelBridge(
     private val eventChannel = EventChannel(messenger, EVENT_CHANNEL)
     private val executor = Executors.newSingleThreadExecutor()
     private val contextMonitor = ContextMonitor(activity)
+    private val priorityQueue = PacketPriorityQueueHelper()
     private var eventSink: EventChannel.EventSink? = null
     private var pendingVpnArgs: Map<String, Any?>? = null
     private var pendingVpnResult: MethodChannel.Result? = null
@@ -83,6 +84,36 @@ class DnsGuardChannelBridge(
                 runCatching { EncryptedBackupHelper.decryptWithPassphrase(payload, pass) }
                     .onSuccess { result.success(it) }
                     .onFailure { result.error("CRYPTO_ERR", it.message, null) }
+            }
+            "setAppPriority" -> {
+                val pkg = call.argument<String>("packageName") ?: ""
+                val mode = call.argument<String>("priority") ?: "standard"
+                val weakSignal = call.argument<Boolean>("weakSignal") ?: false
+                val cls = when (mode.lowercase()) {
+                    "priority", "foreground_priority" -> PacketPriorityQueueHelper.PriorityClass.FOREGROUND_PRIORITY
+                    "throttle", "throttled", "background_throttled" -> PacketPriorityQueueHelper.PriorityClass.BACKGROUND_THROTTLED
+                    else -> PacketPriorityQueueHelper.PriorityClass.STANDARD
+                }
+                priorityQueue.setPriority(pkg, cls)
+                result.success(
+                    mapOf(
+                        "packageName" to pkg,
+                        "priority" to cls.name,
+                        "pacingDelayMs" to priorityQueue.computePacingDelayMs(pkg, weakSignal)
+                    )
+                )
+            }
+            "getAppPriorities" -> {
+                val snap = priorityQueue.snapshot().mapValues { it.value.name }
+                result.success(snap)
+            }
+            "scoreDomainNative" -> {
+                val domain = call.argument<String>("domain") ?: ""
+                result.success(NativeEngineBridge.scoreDomainJsonSafe(domain))
+            }
+            "getNativeTelemetry" -> {
+                val maxItems = call.argument<Int>("maxItems") ?: 50
+                result.success(NativeEngineBridge.getTelemetrySnapshotJsonSafe(maxItems))
             }
             else -> result.notImplemented()
         }

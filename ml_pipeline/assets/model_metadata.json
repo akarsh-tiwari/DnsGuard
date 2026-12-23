@@ -1,7 +1,7 @@
 {
   "model_name": "dnsguard_domain_classifier",
   "version": "1.0.0",
-  "generated_at": "2026-12-23T00:00:00Z",
+  "generated_at": "2026-12-23T11:19:03.521696+00:00",
   "input_dim": 16,
   "feature_names": [
     "domain_length_norm",
@@ -21,12 +21,21 @@
     "numeric_label_flag",
     "brand_lookalike_flag"
   ],
-  "classes": ["Safe", "Ad", "Tracker", "Malware/Phishing"],
-  "litert_exported": false,
+  "classes": [
+    "Safe",
+    "Ad",
+    "Tracker",
+    "Malware/Phishing"
+  ],
+  "litert_exported": true,
+  "litert_runtime_verified": true,
   "float_model_file": "dnsguard_domain_classifier.tflite",
+  "float_model_bytes": 6044,
   "int8_model_file": "dnsguard_domain_classifier_int8.tflite",
+  "int8_model_bytes": 3432,
   "heuristic_fallback_file": "heuristic_weights.json",
-  "validation_accuracy": 0.9685,
-  "heuristic_accuracy": 0.9685,
+  "validation_accuracy": 0.9989,
+  "int8_validation_accuracy": 0.9989,
+  "heuristic_accuracy": 0.9981,
   "target_latency_ms": 2.0
 }

@@ -29,3 +29,5 @@ flutter:
   assets:
     - ml_pipeline/assets/heuristic_weights.json
     - ml_pipeline/assets/model_metadata.json
+    - ml_pipeline/assets/dnsguard_domain_classifier.tflite
+    - ml_pipeline/assets/dnsguard_domain_classifier_int8.tflite

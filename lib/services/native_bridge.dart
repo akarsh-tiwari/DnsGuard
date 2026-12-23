@@ -82,5 +82,49 @@ class DnsGuardNativeBridge {
     }
   }
 
+  static Future<Map<String, dynamic>> setAppPriority({
+    required String packageName,
+    required String priority,
+    bool weakSignal = false,
+  }) async {
+    try {
+      final res = await _method.invokeMapMethod<String, dynamic>('setAppPriority', {
+        'packageName': packageName,
+        'priority': priority,
+        'weakSignal': weakSignal,
+      });
+      return res ?? {};
+    } catch (_) {
+      return {};
+    }
+  }
+
+  static Future<Map<String, String>> getAppPriorities() async {
+    try {
+      final res = await _method.invokeMapMethod<String, String>('getAppPriorities');
+      return res ?? {};
+    } catch (_) {
+      return {};
+    }
+  }
+
+  static Future<String> scoreDomainNative(String domain) async {
+    try {
+      final res = await _method.invokeMethod<String>('scoreDomainNative', {'domain': domain});
+      return res ?? '{"label":"Safe","shouldBlock":false}';
+    } catch (_) {
+      return '{"label":"Safe","shouldBlock":false}';
+    }
+  }
+
+  static Future<String> getNativeTelemetry({int maxItems = 50}) async {
+    try {
+      final res = await _method.invokeMethod<String>('getNativeTelemetry', {'maxItems': maxItems});
+      return res ?? '{"totalQueries":0,"totalBlocked":0,"events":[]}';
+    } catch (_) {
+      return '{"totalQueries":0,"totalBlocked":0,"events":[]}';
+    }
+  }
+
   static Stream<dynamic> telemetryStream() => _events.receiveBroadcastStream();
 }

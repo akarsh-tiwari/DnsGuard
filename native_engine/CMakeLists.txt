@@ -29,6 +29,20 @@ target_compile_options(
 )
 
 if(ANDROID)
-    find_library(log-lib log)
-    target_link_libraries(dnsguard_native ${log-lib})
+    find_library(log-lib log PATHS /system/lib64 /system/lib)
+    if(log-lib)
+        target_link_libraries(dnsguard_native ${log-lib})
+    endif()
+endif()
+
+option(DNSGUARD_BUILD_TESTS "Build native C/C++ unit tests" OFF)
+if(DNSGUARD_BUILD_TESTS)
+    add_executable(
+        dnsguard_native_test
+        tests/native_engine_test.cpp
+        src/packet_parser.c
+        src/ring_buffer_engine.cpp
+    )
+    target_include_directories(dnsguard_native_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+    target_compile_options(dnsguard_native_test PRIVATE -O2 -Wall -Wextra -Werror)
 endif()

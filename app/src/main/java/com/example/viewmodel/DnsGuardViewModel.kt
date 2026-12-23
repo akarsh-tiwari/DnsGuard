@@ -4,9 +4,11 @@ import android.app.Application
 import android.content.Intent
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.dnsguard.app.NativeEngineBridge
 import com.example.engine.DomainScorerEngine
 import com.example.helpers.ContextMonitor
 import com.example.helpers.EncryptedBackupHelper
+import com.example.helpers.PacketPriorityQueueHelper
 import com.example.helpers.PublicIpChecker
 import com.example.helpers.SimTelephonyHelper
 import com.example.model.*
@@ -85,6 +87,7 @@ class DnsGuardViewModel(application: Application) : AndroidViewModel(application
     val uiState: StateFlow<DnsGuardUiState> = _uiState.asStateFlow()
 
     private val contextMonitor = ContextMonitor(application)
+    private val priorityQueue = PacketPriorityQueueHelper()
     private val timeFmt = SimpleDateFormat("HH:mm:ss", Locale.US)
 
     init {
@@ -229,6 +232,12 @@ class DnsGuardViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun setAppPriority(packageName: String, mode: AppPriorityMode) {
+        val cls = if (mode == AppPriorityMode.PRIORITY) {
+            PacketPriorityQueueHelper.PriorityClass.FOREGROUND_PRIORITY
+        } else {
+            PacketPriorityQueueHelper.PriorityClass.BACKGROUND_THROTTLED
+        }
+        priorityQueue.setPriority(packageName, cls)
         _uiState.update { st ->
             st.copy(
                 appUsages = st.appUsages.map {
@@ -370,12 +379,23 @@ class DnsGuardViewModel(application: Application) : AndroidViewModel(application
     fun testScoreDomain(domain: String) {
         if (domain.isBlank()) return
         val outcome = DomainScorerEngine.scoreFast(domain)
+        val latency = if (outcome.shouldBlock) 1 else _uiState.value.avgPingMs.coerceAtLeast(10)
+        val resolverName = if (outcome.shouldBlock) "DnsGuard AI (<1ms)" else (_uiState.value.resolvers.firstOrNull { it.enabled }?.name ?: "Cloudflare")
+        NativeEngineBridge.recordTelemetrySafe(
+            System.currentTimeMillis(),
+            domain.trim().lowercase(),
+            resolverName,
+            latency.toFloat(),
+            if (outcome.shouldBlock) 1 else 0,
+            outcome.shouldBlock,
+            false
+        )
         val entry = DnsQueryLog(
             id = "q_${System.currentTimeMillis()}",
             timeLabel = timeFmt.format(Date()),
             domain = domain.trim().lowercase(),
-            resolver = if (outcome.shouldBlock) "DnsGuard AI (<1ms)" else (_uiState.value.resolvers.firstOrNull { it.enabled }?.name ?: "Cloudflare"),
-            latencyMs = if (outcome.shouldBlock) 1 else _uiState.value.avgPingMs.coerceAtLeast(10),
+            resolver = resolverName,
+            latencyMs = latency,
             category = outcome.label,
             blocked = outcome.shouldBlock,
             aiScored = true,

@@ -458,9 +458,13 @@ async fn send_dot_query(endpoint: &str, sni_host: &str, query_wire: &[u8]) -> Re
     let mut root_store = rustls::RootCertStore::empty();
     root_store.extend(webpki_roots::TLS_SERVER_ROOTS.iter().cloned());
 
-    let tls_config = rustls::ClientConfig::builder()
-        .with_root_certificates(root_store)
-        .with_no_client_auth();
+    let tls_config = rustls::ClientConfig::builder_with_provider(Arc::new(
+        rustls::crypto::ring::default_provider(),
+    ))
+    .with_safe_default_protocol_versions()
+    .map_err(|e| e.to_string())?
+    .with_root_certificates(root_store)
+    .with_no_client_auth();
     let connector = TlsConnector::from(Arc::new(tls_config));
 
     let tcp = TcpStream::connect(endpoint).await.map_err(|e| e.to_string())?;
