@@ -263,7 +263,7 @@ const List<DnsPresetGroup> kDnsPresetGroups = [
     DnsPresetItem(
       id: 'cleanbrowsing_fam',
       displayName: 'CleanBrowsing Family',
-      monogram: 'CF',
+      monogram: 'FM',
       color: Color(0xFF22C55E),
       hostname: 'family-filter-dns.cleanbrowsing.org',
       endpoint: 'https://doh.cleanbrowsing.org/doh/family-filter/',

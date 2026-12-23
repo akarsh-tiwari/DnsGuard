@@ -45,12 +45,16 @@ coverage/
 rust_core/target/
 **/*.rs.bk
 
-# C/C++ native build
+# C/C++ & Rust native build
 native_engine/build/
 *.o
 *.so
 *.a
 !android/app/src/main/jniLibs/**/*.so
+!app/src/main/jniLibs/**/*.so
+
+# Dart / R8 debug symbols
+build/symbols/
 
 # Python ML pipeline
 ml_pipeline/__pycache__/
